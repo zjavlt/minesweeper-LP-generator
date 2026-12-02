@@ -10,9 +10,11 @@ peaks = []
 n, m = (16, 30)
 num_mines = 99
 
-steep_rate = 3
+steep_rate = 5
 
-peak_num = 9
+peak_num = 5
+
+max_number = 4
 
 for i in range(peak_num):
     x = random.randint(0, m-1)
@@ -37,34 +39,35 @@ for i in range(n):
                 exp += X[ny][nx]
         prob.addConstraint(constraint=C[i][j] == exp)
         prob.addConstraint(constraint=f >= C[i][j])
-prob.addConstraint(f <= 4)
+prob.addConstraint(f <= max_number)
 prob.addConstraint(lpSum(lpSum(X)) == num_mines)
 
 for row in range(n):
-    prob.addConstraint(constraint=lpSum(X[row]) <= n/2)
+    prob.addConstraint(constraint=lpSum(X[row]) <= m/2)
 
 for col in range(m):
-    exp = 0
+    temp = []
     for i in range(n):
-        exp += X[i][col]
-    prob.addConstraint(constraint=exp <= m/2)
+        temp.append(X[i][col])
+    prob.addConstraint(constraint=lpSum(temp) <= (n/2))
 obj = 0
 for i in range(n):
     for j in range(m):
         obj += score[i][j] * X[i][j]
 prob.setObjective(obj=obj)
 prob.solve()
-print(prob)
+
+# print(prob)
 model = Model(n, m)
 model.parse(X, C)
-print(X)
 
 for y, x in peaks:
     model.board[y][x] = 'P'
 print(model)
 
+# Uncommment for contour map visualization
 # project_contours(costs=score, board=model.board)
 
-print(LpStatus[prob.status])
+# print(LpStatus[prob.status])
 
 # print(prob.constraints())
